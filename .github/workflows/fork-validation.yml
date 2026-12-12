@@ -1,0 +1,69 @@
+name: Fork validation (standard runners)
+
+on:
+  push:
+    branches: [validation/standard-runners]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-validation
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    name: PR ${{ matrix.pr }} - Studio validation
+    if: github.repository == 'jslponcev-ui/supabase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 1
+            ref: 951bd8d4c3ac2cb066ba866fedb2774d3a7b0e1f
+            test: components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/RowEditor.utils.test.ts
+          - pr: 2
+            ref: af2ef2656fe2bcc7f2c880dc6157d63e916362e8
+            test: tests/components/Editor/SpreadsheetImport.utils.test.ts
+          - pr: 3
+            ref: 24b58a8aab5d0f02d7ae74b2fa06d21c59de3e1f
+            test: components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/RowEditor.utils.test.ts
+    env:
+      CI: true
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Install pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271
+        with:
+          run_install: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Format check
+        run: pnpm format:check
+      - name: Targeted regression tests
+        if: success() || failure()
+        working-directory: apps/studio
+        env:
+          TEST_FILE: ${{ matrix.test }}
+        run: pnpm exec vitest run --retry=0 "$TEST_FILE"
+      - name: Studio typecheck
+        if: success() || failure()
+        run: pnpm exec turbo run typecheck --filter=studio
+      - name: Studio build
+        if: success() || failure()
+        env:
+          SKIP_ASSET_UPLOAD: '1'
+          MODE: test
+        run: pnpm exec turbo run build --filter=studio --env-mode=loose
