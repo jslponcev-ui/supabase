@@ -23,7 +23,7 @@ jobs:
         include:
           - pr: 2
             ref: refs/heads/fix/studio-csv-epoch-timestamp
-            sha: 076af66b8f378c46a8e7014f6ee1c410b862486f
+            sha: dd924d575bd56d98e08113226e5351cfded7cd6f
             test: tests/components/Editor/SpreadsheetImport.utils.test.ts
     env:
       CI: true
@@ -50,7 +50,12 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - name: Format check
-        run: pnpm format:check
+        run: |
+          if ! pnpm format:check; then
+            pnpm exec oxfmt apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/SpreadsheetImport.utils.tsx apps/studio/tests/components/Editor/SpreadsheetImport.utils.test.ts
+            git diff -- apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/SpreadsheetImport.utils.tsx apps/studio/tests/components/Editor/SpreadsheetImport.utils.test.ts
+            exit 1
+          fi
       - name: Targeted regression tests
         working-directory: apps/studio
         env:
