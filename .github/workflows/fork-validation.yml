@@ -23,7 +23,7 @@ jobs:
         include:
           - pr: 2
             ref: refs/heads/fix/studio-csv-epoch-timestamp
-            sha: dd924d575bd56d98e08113226e5351cfded7cd6f
+            sha: eed7a9c02123b02b32cdf79e6dead4b8d1aa5d01
             test: tests/components/Editor/SpreadsheetImport.utils.test.ts
     env:
       CI: true
