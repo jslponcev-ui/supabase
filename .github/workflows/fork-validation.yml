@@ -21,10 +21,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pr: 2
-            ref: refs/heads/fix/studio-csv-epoch-timestamp
-            sha: eed7a9c02123b02b32cdf79e6dead4b8d1aa5d01
-            test: tests/components/Editor/SpreadsheetImport.utils.test.ts
+          - pr: 6
+            ref: refs/heads/fix/studio-sort-column-delimiters
+            sha: afd4495e911396760f820b626b763c22c8fcd097
+            test: tests/components/Grid/Grid.utils.test.ts
+            source: components/grid/SupabaseGrid.utils.ts
+          - pr: 7
+            ref: refs/heads/fix/studio-unique-pending-row-ids
+            sha: 06058f5b5d5d0a052f580ba9ca17a08be6b04224
+            test: components/grid/utils/queueOperationUtils.test.ts
+            source: components/grid/utils/queueOperationUtils.ts
     env:
       CI: true
       NODE_OPTIONS: --max-old-space-size=4096
@@ -50,10 +56,13 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - name: Format check
+        env:
+          SOURCE_FILE: apps/studio/${{ matrix.source }}
+          TEST_FILE: apps/studio/${{ matrix.test }}
         run: |
           if ! pnpm format:check; then
-            pnpm exec oxfmt apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/SpreadsheetImport.utils.tsx apps/studio/tests/components/Editor/SpreadsheetImport.utils.test.ts
-            git diff -- apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/SpreadsheetImport.utils.tsx apps/studio/tests/components/Editor/SpreadsheetImport.utils.test.ts
+            pnpm exec oxfmt "$SOURCE_FILE" "$TEST_FILE"
+            git diff -- "$SOURCE_FILE" "$TEST_FILE"
             exit 1
           fi
       - name: Targeted regression tests
