@@ -21,14 +21,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pr: 4
-            ref: refs/heads/fix/studio-queue-key-delimiters
-            sha: 6be8e1149ece71de00c521385e4683ffaeaa6c62
-            test: components/grid/utils/queueConflictResolution.test.ts
-          - pr: 5
-            ref: refs/heads/fix/studio-boolean-default-expressions
-            sha: 30640e1a4854965e66bff9a87050e73d005e897c
-            test: components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/RowEditor.utils.test.ts
+          - pr: 2
+            ref: refs/heads/fix/studio-csv-epoch-timestamp
+            sha: 076af66b8f378c46a8e7014f6ee1c410b862486f
+            test: tests/components/Editor/SpreadsheetImport.utils.test.ts
     env:
       CI: true
       NODE_OPTIONS: --max-old-space-size=4096
