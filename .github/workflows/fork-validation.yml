@@ -21,9 +21,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pr: 3
-            ref: refs/heads/fix/studio-json-type-matching
-            sha: 24b58a8aab5d0f02d7ae74b2fa06d21c59de3e1e
+          - pr: 4
+            ref: refs/heads/fix/studio-queue-key-delimiters
+            sha: 6be8e1149ece71de00c521385e4683ffaeaa6c62
+            test: components/grid/utils/queueConflictResolution.test.ts
+          - pr: 5
+            ref: refs/heads/fix/studio-boolean-default-expressions
+            sha: 30640e1a4854965e66bff9a87050e73d005e897c
             test: components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/RowEditor.utils.test.ts
     env:
       CI: true
