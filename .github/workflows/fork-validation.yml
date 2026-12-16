@@ -23,7 +23,7 @@ jobs:
         include:
           - pr: 8
             ref: refs/heads/fix/studio-spreadsheet-tab-parse-races
-            sha: 9c09404e7a2980ce2b4a484d76bd960a4f8c9143
+            sha: 5c43ff76afb6e335e324ce67ff94a70b95769aa2
             test: components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/useSpreadsheetImport.test.tsx
             source: components/interfaces/TableGridEditor/SidePanelEditor/SpreadsheetImport/useSpreadsheetImport.ts
     env:
